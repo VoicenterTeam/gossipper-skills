@@ -1,0 +1,5 @@
+usage: gossipper report-html -in summary.json -out report.html
+  -in string
+    	input summary JSON (from gossipper -summary_json)
+  -out string
+    	output HTML file path

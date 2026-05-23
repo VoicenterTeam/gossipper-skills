@@ -1,0 +1,14 @@
+{
+  "name": "gossipper",
+  "version": "0.1.0",
+  "description": "Three skills for SIP load testing with SIPCAPTURE Gossipper: author scenarios (build), invoke gossipper (run), interpret outputs (analyze).",
+  "author": {
+    "name": "Voicenter",
+    "url": "https://github.com/VoicenterTeam"
+  },
+  "homepage": "https://github.com/VoicenterTeam/gossipper-skills",
+  "repository": "https://github.com/VoicenterTeam/gossipper-skills",
+  "license": "AGPL-3.0-or-later",
+  "keywords": ["sip", "voip", "load-testing", "gossipper", "sipcapture", "skills"],
+  "gossipperVersion": "0.1.60-rtcpmuxpatch2"
+}

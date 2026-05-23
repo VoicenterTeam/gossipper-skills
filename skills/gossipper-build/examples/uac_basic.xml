@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Scenario: uac_basic
+  Role: UAC
+  Intent: Vanilla UAC call flow. INVITE → 200 → ACK → pause → BYE → 200.
+          Use as the starting point for any UAC scenario that doesn't
+          need auth, media, or branching.
+  Partial-support features used: none
+  Required runtime vars:
+    -s <service>        SIP service / username at the remote
+    -rsa <host:port>    Remote target
+-->
+<scenario name="uac_basic">
+
+  <send retrans="500" start_rtd="invite"><![CDATA[
+    INVITE sip:[service]@[remote_ip]:[remote_port] SIP/2.0
+    Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+    Max-Forwards: 70
+    From: <sip:caller@[local_ip]>;tag=[call_number]
+    To: <sip:[service]@[remote_ip]>
+    Call-ID: [call_id]
+    CSeq: [cseq] INVITE
+    Contact: <sip:caller@[local_ip]:[local_port]>
+    Content-Length: 0
+
+  ]]></send>
+
+  <recv response="100" optional="true"/>
+  <recv response="180" optional="true"/>
+  <recv response="200" rtd="invite"/>
+
+  <send><![CDATA[
+    ACK sip:[service]@[remote_ip]:[remote_port] SIP/2.0
+    Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+    Max-Forwards: 70
+    From: <sip:caller@[local_ip]>;tag=[call_number]
+    To: <sip:[service]@[remote_ip]>;tag=[peer_tag_param]
+    Call-ID: [call_id]
+    CSeq: [cseq] ACK
+    Content-Length: 0
+
+  ]]></send>
+
+  <pause milliseconds="1000"/>
+
+  <send retrans="500" start_rtd="bye"><![CDATA[
+    BYE sip:[service]@[remote_ip]:[remote_port] SIP/2.0
+    Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+    Max-Forwards: 70
+    From: <sip:caller@[local_ip]>;tag=[call_number]
+    To: <sip:[service]@[remote_ip]>;tag=[peer_tag_param]
+    Call-ID: [call_id]
+    CSeq: [cseq] BYE
+    Content-Length: 0
+
+  ]]></send>
+
+  <recv response="200" rtd="bye"/>
+
+  <timewait milliseconds="4000"/>
+</scenario>

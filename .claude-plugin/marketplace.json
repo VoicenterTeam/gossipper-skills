@@ -1,0 +1,21 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "voicenter",
+  "description": "Voicenter DevOps Claude Code plugins for SIP / VoIP tooling.",
+  "owner": {
+    "name": "Voicenter",
+    "url": "https://github.com/VoicenterTeam"
+  },
+  "plugins": [
+    {
+      "name": "gossipper",
+      "description": "SIP load testing with SIPCAPTURE Gossipper — build scenarios, run gossipper, analyze outputs. Three skills, one workflow.",
+      "author": {
+        "name": "Voicenter"
+      },
+      "category": "testing",
+      "source": "./",
+      "homepage": "https://github.com/VoicenterTeam/gossipper-skills"
+    }
+  ]
+}

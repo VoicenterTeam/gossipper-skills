@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Scenario: 3pcc_master
+  Role: 3PCC-master
+  Intent: Master leg of a third-party call control flow. Master INVITEs
+          party A, signals the slave once A is connected, waits for
+          slave to confirm party B is up, holds 5s, signals slave to
+          tear down its leg, then BYEs party A.
+  Partial-support features used: none
+  Required runtime vars:
+    -s <serviceA>       Party A service / username at remote
+    -rsa <host:port>    Party A target
+
+  3PCC coordination (handoff to gossipper-run):
+    -cmd_peers peers.txt
+    -cmd_name master
+    -cmd_listen_port <port>
+
+  Peer file (peers.txt) is authored by gossipper-run, NOT by this skill.
+  Expected rows:
+    master;<master_ip>:<master_cmd_port>
+    slave;<slave_ip>:<slave_cmd_port>
+
+  Startup order: slave MUST be running before master begins.
+-->
+<scenario name="3pcc_master">
+
+  <send retrans="500" start_rtd="invite_a"><![CDATA[
+    INVITE sip:[service]@[remote_ip]:[remote_port] SIP/2.0
+    Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+    Max-Forwards: 70
+    From: <sip:master@[local_ip]>;tag=[call_number]
+    To: <sip:[service]@[remote_ip]>
+    Call-ID: [call_id]
+    CSeq: [cseq] INVITE
+    Contact: <sip:master@[local_ip]:[local_port]>
+    Content-Length: 0
+
+  ]]></send>
+
+  <recv response="100" optional="true"/>
+  <recv response="200" rtd="invite_a"/>
+
+  <send><![CDATA[
+    ACK sip:[service]@[remote_ip]:[remote_port] SIP/2.0
+    Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+    Max-Forwards: 70
+    From: <sip:master@[local_ip]>;tag=[call_number]
+    To: <sip:[service]@[remote_ip]>;tag=[peer_tag_param]
+    Call-ID: [call_id]
+    CSeq: [cseq] ACK
+    Content-Length: 0
+
+  ]]></send>
+
+  <!-- Party A is up. Tell slave to bring up party B. -->
+  <sendCmd dest="slave"><![CDATA[
+    Call-ID: [call_id]
+    From: <sip:master@[local_ip]>;tag=[call_number]
+    Subject: bring-up-b
+  ]]></sendCmd>
+
+  <!-- Wait for slave to confirm party B is connected. -->
+  <recvCmd/>
+
+  <pause milliseconds="5000"/>
+
+  <!-- Tell slave to tear down its leg. -->
+  <sendCmd dest="slave"><![CDATA[
+    Call-ID: [call_id]
+    Subject: tear-down
+  ]]></sendCmd>
+
+  <send retrans="500"><![CDATA[
+    BYE sip:[service]@[remote_ip]:[remote_port] SIP/2.0
+    Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+    Max-Forwards: 70
+    From: <sip:master@[local_ip]>;tag=[call_number]
+    To: <sip:[service]@[remote_ip]>;tag=[peer_tag_param]
+    Call-ID: [call_id]
+    CSeq: [cseq] BYE
+    Content-Length: 0
+
+  ]]></send>
+
+  <recv response="200"/>
+
+  <timewait milliseconds="4000"/>
+</scenario>

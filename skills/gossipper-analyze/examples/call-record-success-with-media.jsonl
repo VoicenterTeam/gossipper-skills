@@ -1,0 +1,23 @@
+{
+  "schema_version": "gossipper_call_record_v1",
+  "call_id": "redacted-call-id-0001",
+  "call_number": 1,
+  "success": true,
+  "duration_ms": 3002,
+  "media": {
+    "RTPPacketsSent": 100,
+    "RTPOctetsSent": 16000,
+    "RTPPacketsReceived": 0,
+    "RTCPSenderReports": 3,
+    "RTCPReceiverReports": 0,
+    "RTCPPacketsReceived": 0,
+    "RTCPReportBlocks": 0,
+    "RTCPMaxFractionLost": 0,
+    "RTCPMaxJitter": 0,
+    "RTCPMinJitter": 0,
+    "RTCPJitterSum": 0,
+    "RTCPJitterSamples": 0,
+    "RTPRecvMaxCumulativeLost": 0,
+    "RTPRecvInterarrivalJitterPeak": 0
+  }
+}

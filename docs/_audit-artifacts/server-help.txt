@@ -1,0 +1,197 @@
+Gossipper — server / management mode (gossipper server …)
+SIP bind: -i / -p or JSON local_ip / local_port with gossipper server -config <path>.
+HTTP API / Control UI: -api_addr, optional -api_token. See examples/gossipper-server.service
+Below: server-oriented groups; full SIPp-compatible list: gossipper sipp -h
+
+Flags:
+SIP bind / scenario:
+  -sn string
+    	built-in scenario name (uac, uas, management, invite_media, invite_media_scale, invite_media_early, invite_media_early_180) (default "uac")
+  -sf string
+    	path to XML scenario file
+  -s string
+    	service name used in templates (default "service")
+  -t string
+    	transport: u1/un/ui, t1/tn, l1/ln; client TLS aliases cl/cln; server UDP s1/sn; server TLS sl (default "u1")
+  -i string
+    	local IP address (default "0.0.0.0")
+  -p int
+    	local port
+  -au string
+    	authorization username for authentication challenges
+  -ap string
+    	authorization password for authentication challenges (default "password")
+  -inf string
+    	CSV path: with ui, optional -ip_field selects bind/source IP column; if omitted with ui, bind uses -i like u1/un; with TLS (cl/cln/l1/ln) optional -ip_field for per-row bind IPs; with TCP/UDP client (t1/tn/u1/un) optional -inf without -ip_field for [fieldN] only (bind uses -i)
+  -ip_field int
+    	zero-based CSV column for bind/source IP (optional with -inf for ui — defaults to -i; optional for TLS cl/cln/l1/ln; not supported with TCP/UDP t1/tn/u1/un) (default -1)
+  -ipfield int
+    	alias for -ip_field (SIPp-compatible) (default -1)
+
+HTTP API (Control UI):
+  -api_addr string
+    	HTTP listen address for management API (e.g. :8080); GET / serves embedded Control UI when built with Makefile target frontend; API under /api/v1/ and (when -ui_data_dir is set) /api/v2/
+  -api_token string
+    	optional Bearer token required for all /api/v1 requests when set
+
+TLS (SIP server / mutual TLS):
+  -tls_cert string
+    	TLS certificate file for server mode or mutual TLS
+  -tls_key string
+    	TLS private key file
+  -tls_ca string
+    	TLS CA bundle file
+  -tls_skip_verify
+    	skip TLS certificate verification (default true)
+
+Call rate & limits:
+  -r float
+    	calls per second (default 1)
+  -rp int
+    	rate period in milliseconds for -r (SIPp-compatible: n calls every rp ms) (default 1000)
+  -l int
+    	maximum concurrent calls (default 1)
+  -m int
+    	total calls to place (0 = unlimited until SIGINT or -timeout_global; stress/long-run) (default 1)
+  -users int
+    	number of logical users for user-scoped variables (default 1)
+  -max_socket int
+    	maximum number of simultaneously open call sockets (per-call transports)
+
+Timeouts:
+  -pause_ms int
+    	default pause duration in milliseconds (default 1000)
+  -recv_timeout_ms int
+    	default receive timeout in milliseconds (default 5000)
+  -recv_bye_timeout_ms int
+    	minimum milliseconds for mandatory <recv request="BYE"/> when scenario omits timeout (0=use only recv_timeout_ms) (default 90000)
+  -timeout_global int
+    	exit after N seconds of total runtime (SIPp-compatible)
+
+HEP / Homer:
+  -hep_addr string
+    	HEP3 collector address host:port for SIP mirroring to Homer
+  -hep_password string
+    	optional HEP3 auth key
+  -hep_capture_id uint
+    	HEP3 capture node ID
+  -hep_raw_rtcp
+    	send aggregated RTP as binary RTCP SR on HEP type 5 every 5s; ignored when hep_homer_lake_rtcp=true; must stay true for OSS when send_media_report is on unless hep_homer_lake_rtcp is set
+  -hep_homer_lake_rtcp
+    	Homer-Lake: HEP type 5 with JSON RTCP SR body every 5s (open-source); takes precedence over hep_raw_rtcp
+  -send_media_report
+    	send RTP/RTCP media reports to HEP (built-in: homer-lake JSON or raw SR; short JSON 0x22/0x24/0x64 only with a linked extension)
+
+SIP trunk / extra headers:
+  -sip_from string
+    	SIP From value before ;tag= in built-in UAC scenarios (name-addr or URI); empty = gossip <sip:gossip@local_ip:local_port>
+  -sip_pai string
+    	P-Asserted-Identity value only (no header name); empty omits the header
+  -sip_provider string
+    	sets X-provider to this token; empty omits
+  -sip_extra_header value
+    	repeatable: one extra SIP header line "Name: value" after Via on first in-dialog requests in built-in UAC scenarios
+
+Media / recordings:
+  -record_wav_dir string
+    	auto-record incoming RTP (G.711) to WAV per call in this directory (requires active media)
+  -record_wav_duplex
+    	with -record_wav_dir, write stereo WAV (L=sent R=received)
+  -call_records_jsonl string
+    	append one JSON call record per finished call to this path
+  -media_reject_srtp
+    	fail rtp_stream start/mic when remote SDP suggests SRTP (RTP/SAVP, a=crypto, a=fingerprint)
+  -media_srtp
+    	when remote SDP offers SRTP: SDES (a=crypto inline) and/or DTLS-SRTP client (a=fingerprint sha-256); encrypt RTP/SRTCP outbound, decrypt inbound; RTCP stays on RTP port+1 unless peer muxes
+  -turn_server string
+    	TURN/STUN server host:port for ICE relay (typ relay) RTP/RTCP
+  -turn_user string
+    	TURN long-term credential username
+  -turn_pass string
+    	TURN long-term credential password
+  -turn_realm string
+    	TURN realm (optional; empty uses server default)
+
+Summary / health gates:
+  -summary_json string
+    	write final stats to JSON file
+  -summary_html string
+    	write final stats to a standalone HTML report (same data as -summary_json; can be used without JSON)
+  -health_min_success_ratio float
+    	when >0 with -summary_json or -summary_html, fail run if success_ratio is lower (e.g. 0.95); exit code 2
+  -health_max_failed_calls int
+    	when >=0 with -summary_json or -summary_html, fail if failed_calls exceed this (0 means any failure fails); exit code 2 (default -1)
+  -health_max_timeouts int
+    	when >=0 with -summary_json or -summary_html, fail if timeouts exceed this; exit code 2 (default -1)
+  -health_max_rtcp_fraction_lost float
+    	when >0 with summary/health output, fail if media rtcp_max_fraction_lost exceeds this (0..1); exit code 2
+  -health_max_rtcp_jitter_ts int
+    	when >0 with summary/health output, fail if media rtcp_max_jitter_ts exceeds this; exit code 2
+  -health_min_rtp_packets_recv int
+    	when >0 with summary/health output, fail if aggregated rtp_packets_received is below this; exit code 2
+  -health_min_rtp_packets_recv_per_call int
+    	when >0, fail if any call had fewer inbound RTP packets than this (per-call min); exit code 2
+
+Tracing / stats:
+  -trace_msg
+    	trace sent and received SIP messages
+  -trace_shortmsg
+    	trace sent and received messages as compact CSV
+  -trace_counts
+    	write periodic SIP message counters as CSV
+  -message_file string
+    	path to full message trace log file
+  -trace_err
+    	trace unexpected messages and runtime errors
+  -error_file string
+    	path to error trace log file
+  -trace_error_codes
+    	write unexpected SIP response codes to a compact CSV log
+  -trace_logs
+    	trace action log output to a file
+  -log_file string
+    	path to action log trace file
+  -trace_stat
+    	trace call statistics
+  -fd int
+    	statistics dump frequency in seconds (SIPp-compatible for -trace_stat) (default 1)
+  -stat_period duration
+    	print running stats summary line to stderr every interval (e.g. 5s, 1m30s); 0 disables (works for UAC and UAS)
+  -trace_rtt
+    	write RTD samples to a compact CSV log
+  -rtt_freq int
+    	dump RTD samples every N completed calls when -trace_rtt is enabled (default 200)
+  -trace_screen
+    	write periodic non-interactive runtime screen snapshots
+  -screen_file string
+    	path to runtime screen trace log file
+
+Structured logging (OTLP):
+  -log_stdout
+    	emit structured events to stderr in text form
+  -log_file_jsonl string
+    	write one JSON event per line to this path
+  -log_otel_endpoint string
+    	OTLP collector endpoint (host:port for gRPC, full URL for HTTP)
+  -log_otel_proto string
+    	OTLP transport: grpc or http (default "grpc")
+  -log_otel_insecure
+    	disable TLS for OTLP exporter
+  -log_otel_header value
+    	OTLP header in key=value form (repeatable)
+  -log_attr value
+    	extra resource attribute in key=value form (repeatable, e.g. -log_attr self_tag=NYC02)
+  -log_buffer_size int
+    	ring buffer capacity for the event logger (default 16384)
+  -log_level string
+    	minimum event level: debug|info|warn|error (default "info")
+
+Profiling:
+  -pprof string
+    	pprof HTTP address (e.g. :6060) for live CPU/memory/goroutine profiling
+  -cpuprofile string
+    	write CPU profile to file at exit
+  -memprofile string
+    	write memory profile to file at exit
+
+Full SIPp-compatible flag list (UAC / load / advanced): gossipper sipp -h

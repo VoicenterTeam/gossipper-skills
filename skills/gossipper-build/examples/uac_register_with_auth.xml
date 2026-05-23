@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Scenario: uac_register_with_auth
+  Role: UAC
+  Intent: REGISTER with digest auth. Initial REGISTER receives 401;
+          second REGISTER includes [authentication] header generated
+          from the 401 challenge. Demonstrates the standard SIP digest
+          challenge pattern with MD5 / SHA-256, qop=auth.
+  Partial-support features used: none
+  Required runtime vars:
+    -s <service>        Account / username
+    -au <username>      Auth username (often same as -s)
+    -ap <password>      Auth password
+    -rsa <host:port>    Registrar
+-->
+<scenario name="uac_register_with_auth">
+
+  <send retrans="500"><![CDATA[
+    REGISTER sip:[remote_ip] SIP/2.0
+    Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+    Max-Forwards: 70
+    From: <sip:[service]@[remote_ip]>;tag=[call_number]
+    To: <sip:[service]@[remote_ip]>
+    Call-ID: [call_id]
+    CSeq: [cseq] REGISTER
+    Contact: <sip:[service]@[local_ip]:[local_port]>
+    Expires: 3600
+    Content-Length: 0
+
+  ]]></send>
+
+  <recv response="100" optional="true"/>
+  <recv response="401" auth="true"/>
+
+  <send retrans="500" start_rtd="register"><![CDATA[
+    REGISTER sip:[remote_ip] SIP/2.0
+    Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+    Max-Forwards: 70
+    From: <sip:[service]@[remote_ip]>;tag=[call_number]
+    To: <sip:[service]@[remote_ip]>
+    Call-ID: [call_id]
+    CSeq: [cseq] REGISTER
+    Contact: <sip:[service]@[local_ip]:[local_port]>
+    [authentication]
+    Expires: 3600
+    Content-Length: 0
+
+  ]]></send>
+
+  <recv response="200" rtd="register"/>
+
+  <timewait milliseconds="4000"/>
+</scenario>

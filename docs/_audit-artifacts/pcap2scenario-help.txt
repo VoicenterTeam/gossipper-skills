@@ -1,0 +1,12 @@
+gossipper pcap2scenario — PCAP to SIP XML scenarios
+
+Usage:
+  gossipper pcap2scenario <file.pcap> [options]
+
+Options:
+  -out string
+    	output directory for generated scenario files (default ".")
+  -pcap-link string
+    	datalink for decode: auto (default), ethernet, linux_sll, linux_sll2, raw, ...
+  -sip-port int
+    	SIP signalling port (0 = auto-detect)

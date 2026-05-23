@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Scenario: uas_basic
+  Role: UAS
+  Intent: Simple UAS responder. Accept incoming INVITE, send 100/180/200,
+          accept ACK, accept BYE, send 200. Echo peer headers via
+          [last_*] keywords so dialog state stays consistent.
+  Partial-support features used: none
+  Required runtime vars:
+    -i <local_ip>       Bind address
+    -p <local_port>     Bind port
+-->
+<scenario name="uas_basic">
+
+  <recv request="INVITE"/>
+
+  <send><![CDATA[
+    SIP/2.0 100 Trying
+    [last_Via:]
+    [last_From:]
+    [last_To:]
+    [last_Call-ID:]
+    [last_CSeq:]
+    Content-Length: 0
+
+  ]]></send>
+
+  <send><![CDATA[
+    SIP/2.0 180 Ringing
+    [last_Via:]
+    [last_From:]
+    [last_To:];tag=[call_number]
+    [last_Call-ID:]
+    [last_CSeq:]
+    Contact: <sip:[service]@[local_ip]:[local_port]>
+    Content-Length: 0
+
+  ]]></send>
+
+  <send counter="200_sent"><![CDATA[
+    SIP/2.0 200 OK
+    [last_Via:]
+    [last_From:]
+    [last_To:];tag=[call_number]
+    [last_Call-ID:]
+    [last_CSeq:]
+    Contact: <sip:[service]@[local_ip]:[local_port]>
+    Content-Length: 0
+
+  ]]></send>
+
+  <recv request="ACK" optional="true"/>
+  <recv request="BYE"/>
+
+  <send><![CDATA[
+    SIP/2.0 200 OK
+    [last_Via:]
+    [last_From:]
+    [last_To:]
+    [last_Call-ID:]
+    [last_CSeq:]
+    Content-Length: 0
+
+  ]]></send>
+
+  <timewait milliseconds="4000"/>
+</scenario>

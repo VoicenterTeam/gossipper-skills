@@ -1,0 +1,25 @@
+# Editor / IDE
+*.swp
+*.swo
+.idea/
+.vscode/
+*.iml
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local capture artifacts (committed fixtures live under skills/gossipper-analyze/examples/)
+/*.jsonl
+/*.json
+/tmp/
+*.pid
+
+# Python tooling (if anyone adds scripts later)
+__pycache__/
+*.pyc
+.venv/
+
+# Node tooling (similarly)
+node_modules/

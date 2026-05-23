@@ -1,0 +1,128 @@
+{
+  "schema_version": "gossipper_summary_v1",
+  "tool_version": "Gossipper 0.1.60-rtcpmuxpatch2",
+  "started_at": "2026-05-23T13:22:07.752940738Z",
+  "finished_at": "2026-05-23T13:22:11.758088341Z",
+  "duration": 4005147642,
+  "total_calls": 1,
+  "success_calls": 1,
+  "failed_calls": 0,
+  "active_calls": 0,
+  "success_ratio": 1,
+  "calls_per_second": 0.24967868587751804,
+  "retransmits": 0,
+  "timeouts": 0,
+  "average_call_latency": 3002711970,
+  "average_invite_rtt": 1112071,
+  "call_length": {
+    "count": 1,
+    "average": 3002711970,
+    "min": 3002711970,
+    "max": 3002711970,
+    "last": 3002711970,
+    "stddev": 0,
+    "buckets": [
+      {
+        "label": "le_10ms",
+        "count": 0
+      },
+      {
+        "label": "le_20ms",
+        "count": 0
+      },
+      {
+        "label": "le_50ms",
+        "count": 0
+      },
+      {
+        "label": "le_100ms",
+        "count": 0
+      },
+      {
+        "label": "le_200ms",
+        "count": 0
+      },
+      {
+        "label": "le_500ms",
+        "count": 0
+      },
+      {
+        "label": "le_1000ms",
+        "count": 0
+      },
+      {
+        "label": "le_2000ms",
+        "count": 0
+      },
+      {
+        "label": "le_5000ms",
+        "count": 1
+      },
+      {
+        "label": "gt_5000ms",
+        "count": 0
+      }
+    ]
+  },
+  "invite_rtt": {
+    "count": 1,
+    "average": 1112071,
+    "min": 1112071,
+    "max": 1112071,
+    "last": 1112071,
+    "stddev": 0,
+    "buckets": [
+      {
+        "label": "le_10ms",
+        "count": 1
+      },
+      {
+        "label": "le_20ms",
+        "count": 0
+      },
+      {
+        "label": "le_50ms",
+        "count": 0
+      },
+      {
+        "label": "le_100ms",
+        "count": 0
+      },
+      {
+        "label": "le_200ms",
+        "count": 0
+      },
+      {
+        "label": "le_500ms",
+        "count": 0
+      },
+      {
+        "label": "le_1000ms",
+        "count": 0
+      },
+      {
+        "label": "le_2000ms",
+        "count": 0
+      },
+      {
+        "label": "le_5000ms",
+        "count": 0
+      },
+      {
+        "label": "gt_5000ms",
+        "count": 0
+      }
+    ]
+  },
+  "media": {
+    "rtp_packets_sent": 100,
+    "rtp_octets_sent": 16000,
+    "rtp_packets_received": 0,
+    "rtcp_sender_reports": 3,
+    "rtcp_receiver_reports": 0,
+    "rtcp_packets_received": 0
+  },
+  "findings": [
+    "Calls: total=1 finished=1 success=1 failed=0 (success 100.0% of total)."
+  ]
+}

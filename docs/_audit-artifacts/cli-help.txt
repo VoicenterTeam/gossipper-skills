@@ -1,0 +1,26 @@
+Gossipper — SIP load generator (https://github.com/sipcapture/gossipper)
+
+Subcommands (run before any flags):
+  gossipper sipp [flags…]      SIPp-style entry; gossipper sipp -h shows a SIPp-oriented flag subset; do not use with tui/cli/server
+  gossipper cli                interactive line CLI: set flags, wizard, hint, run
+  gossipper shell              same as cli
+  gossipper tui                full-screen launcher / runtime UI
+  gossipper server [flags]     long-run management server (SIP UAS + API); flat JSON via -config <path> or flags below after `server`
+  gossipper pcap2scenario ...  PCAP → XML scenarios
+  gossipper report-html ...  summary JSON → standalone HTML report
+  gossipper summary-to-pdf ...  HTML → PDF (optional -tags pdf or Chromium in PATH)
+  gossipper profile            JSON run-profile flags (-config, -run-alias, …); gossipper profile -h
+
+See also: docs/cli.md, docs/interactive-shell.md, docs/tui.md
+
+Scenario / load flags (SIPp-style surface, grouped HEP / OTLP / PPROF / SIPP):
+  gossipper sipp -h
+
+Server / management — flags grouped for Control UI + SIP bind (not the full SIPp dump):
+  gossipper server -h
+
+Run-profile JSON presets:
+  gossipper profile -h
+
+Advanced SIPp-compat flags (-base_cseq, -rsa, 3pcc, standalone RTP, …):
+  gossipper sipp -h

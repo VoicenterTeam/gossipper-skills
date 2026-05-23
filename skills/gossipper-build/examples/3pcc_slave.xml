@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Scenario: 3pcc_slave
+  Role: 3PCC-slave
+  Intent: Slave leg of a third-party call control flow. Adopts Call-ID
+          from inbound peer message (must be the very first step),
+          INVITEs party B, signals master once B is connected, waits
+          for master's tear-down signal, then BYEs party B.
+  Partial-support features used: none
+  Required runtime vars:
+    -s <serviceB>       Party B service / username at remote
+    -rsa <host:port>    Party B target
+
+  3PCC coordination (handoff to gossipper-run):
+    -cmd_peers peers.txt
+    -cmd_name slave
+    -cmd_listen_port <port>
+
+  Note: master's Call-ID is shared into this scenario via the first
+  recvCmd. Both legs use the same [call_id] for run-correlation
+  purposes — this is intentional per Gossipper / SIPp 3PCC convention.
+-->
+<scenario name="3pcc_slave">
+
+  <!-- First step adopts Call-ID from master's sendCmd. -->
+  <recvCmd/>
+
+  <send retrans="500" start_rtd="invite_b"><![CDATA[
+    INVITE sip:[service]@[remote_ip]:[remote_port] SIP/2.0
+    Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+    Max-Forwards: 70
+    From: <sip:slave@[local_ip]>;tag=[call_number]
+    To: <sip:[service]@[remote_ip]>
+    Call-ID: [call_id]
+    CSeq: [cseq] INVITE
+    Contact: <sip:slave@[local_ip]:[local_port]>
+    Content-Length: 0
+
+  ]]></send>
+
+  <recv response="100" optional="true"/>
+  <recv response="200" rtd="invite_b"/>
+
+  <send><![CDATA[
+    ACK sip:[service]@[remote_ip]:[remote_port] SIP/2.0
+    Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+    Max-Forwards: 70
+    From: <sip:slave@[local_ip]>;tag=[call_number]
+    To: <sip:[service]@[remote_ip]>;tag=[peer_tag_param]
+    Call-ID: [call_id]
+    CSeq: [cseq] ACK
+    Content-Length: 0
+
+  ]]></send>
+
+  <!-- Tell master party B is up. -->
+  <sendCmd dest="master"><![CDATA[
+    Call-ID: [call_id]
+    Subject: b-connected
+  ]]></sendCmd>
+
+  <!-- Wait for master's tear-down signal. -->
+  <recvCmd/>
+
+  <send retrans="500"><![CDATA[
+    BYE sip:[service]@[remote_ip]:[remote_port] SIP/2.0
+    Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+    Max-Forwards: 70
+    From: <sip:slave@[local_ip]>;tag=[call_number]
+    To: <sip:[service]@[remote_ip]>;tag=[peer_tag_param]
+    Call-ID: [call_id]
+    CSeq: [cseq] BYE
+    Content-Length: 0
+
+  ]]></send>
+
+  <recv response="200"/>
+
+  <timewait milliseconds="4000"/>
+</scenario>

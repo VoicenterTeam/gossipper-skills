@@ -1,0 +1,7 @@
+Run profile (optional JSON presets):
+  -config <path>      JSON file with "aliases" map (use with -run-alias or -list-aliases) on the root command
+  -run-alias <name>   apply alias entry from -config before other flags (CLI overrides)
+  -list-aliases        print alias names from -config and exit
+Flat JSON (no "aliases" wrapper) is loaded via:
+  gossipper server -config <path>   infers management vs load (UAC) preset; removed: -config-server / -config-client
+  See docs/run-profile.md
